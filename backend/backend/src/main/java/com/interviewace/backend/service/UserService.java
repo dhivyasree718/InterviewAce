@@ -4,16 +4,20 @@ import com.interviewace.backend.entity.User;
 import com.interviewace.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
+import com.interviewace.backend.dto.LoginResponse;
 @Service
 public class UserService {
 
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;    
 
     public User registerUser(User user) {
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
-    }
+    }   
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
@@ -27,7 +31,7 @@ public class UserService {
         if (existingUser != null) {
             existingUser.setFullName(updatedUser.getFullName());
             existingUser.setEmail(updatedUser.getEmail());
-            existingUser.setPassword(updatedUser.getPassword());
+            existingUser.setPassword(passwordEncoder.encode(updatedUser.getPassword()));
             existingUser.setRole(updatedUser.getRole());
 
             return userRepository.save(existingUser);
@@ -37,5 +41,17 @@ public class UserService {
     }
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
+    }
+    public LoginResponse loginUser(String email, String password) {        
+        User user = userRepository.findByEmail(email);
+        if (user != null && passwordEncoder.matches(password, user.getPassword())) {
+            return new LoginResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getRole()
+            );
+        }
+        return null;
     }
 }

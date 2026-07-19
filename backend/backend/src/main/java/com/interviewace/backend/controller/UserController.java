@@ -5,7 +5,8 @@ import com.interviewace.backend.entity.User;
 import com.interviewace.backend.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
+import com.interviewace.backend.dto.LoginRequest;
+import com.interviewace.backend.dto.LoginResponse;
 @RestController
 @RequestMapping("/api/users")
 @CrossOrigin("*")
@@ -38,5 +39,12 @@ public class UserController {
     public String deleteUser(@PathVariable Long id) {
         userService.deleteUser(id);
         return "User deleted successfully!";
+    }
+    @PostMapping("/login")
+    public LoginResponse loginUser(@RequestBody LoginRequest loginRequest) {
+        return userService.loginUser(
+            loginRequest.getEmail(),
+            loginRequest.getPassword()
+        );
     }
 }
