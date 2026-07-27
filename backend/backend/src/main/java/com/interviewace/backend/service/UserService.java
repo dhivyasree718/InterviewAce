@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.interviewace.backend.dto.LoginResponse;
+import com.interviewace.backend.jwt.JwtUtil;
 @Service
 public class UserService {
 
@@ -13,7 +14,8 @@ public class UserService {
     private UserRepository userRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;    
-
+    @Autowired
+    private JwtUtil jwtUtil;
     public User registerUser(User user) {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         return userRepository.save(user);
@@ -42,16 +44,23 @@ public class UserService {
     public void deleteUser(Long id) {
         userRepository.deleteById(id);
     }
-    public LoginResponse loginUser(String email, String password) {        
-        User user = userRepository.findByEmail(email);
-        if (user != null && passwordEncoder.matches(password, user.getPassword())) {
-            return new LoginResponse(
+public LoginResponse loginUser(String email, String password) {
+
+    User user = userRepository.findByEmail(email);
+
+    if (user != null && passwordEncoder.matches(password, user.getPassword())) {
+
+        String token = jwtUtil.generateToken(user.getEmail());
+
+        return new LoginResponse(
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
-                user.getRole()
-            );
-        }
-        return null;
+                user.getRole().toString(),
+                token
+        );
     }
+
+    return null;
+}
 }
